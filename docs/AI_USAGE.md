@@ -14,7 +14,7 @@ This covers the AI prompts and the disclosure of AI-assisted development for thi
 
 ### What the human did
 - Set the scope, priorities and the work-package order, and decided what to cut or defer.
-- Chose the design: Gemini as the default provider, manual start with consent, the Ledger Check feature, which fields count as vital.
+- Chose the design: the default provider (first Gemini, later switched to OpenAI `gpt-4o-mini` so the default matches the evaluated model), manual start with consent, the Ledger Check feature, which fields count as vital.
 - Ran the application, the tests and the evaluation, and reported problems back. Several bugs were found this way, for example:
   - OCR failed on every scan and image under OpenCV 5.
   - Correct line items were flagged "not found in the document text".
@@ -26,10 +26,10 @@ This covers the AI prompts and the disclosure of AI-assisted development for thi
 
 | Use | Model | Notes |
 |---|---|---|
-| Extraction (default) | Google `gemini-2.5-flash` | Set with `GEMINI_MODEL` or in the UI. |
-| Extraction (optional) | OpenAI `gpt-4o-mini` | Set `LLM_PROVIDER=openai` or choose it in the UI. The evaluation in `docs/EVALUATION.md` used this model. |
-| Embeddings (default) | Google `gemini-embedding-001`, 768 dims | `EMBEDDING_PROVIDER` should stay fixed. |
-| Embeddings (optional) | OpenAI `text-embedding-3-small`, 768 dims | |
+| Extraction (default) | OpenAI `gpt-4o-mini` | Set with `OPENAI_MODEL` or in the UI. The evaluation in `docs/EVALUATION.md` used this model. |
+| Extraction (optional) | Google `gemini-2.5-flash` | Set `LLM_PROVIDER=gemini` or choose it in the UI. Not evaluated. |
+| Embeddings (default) | OpenAI `text-embedding-3-small`, 768 dims | `EMBEDDING_PROVIDER` should stay fixed. |
+| Embeddings (optional) | Google `gemini-embedding-001`, 768 dims | |
 | Tests | Built-in fake provider and fake embedder | No network or key needed. |
 
 Document text is sent to the chosen provider only after the user starts processing.

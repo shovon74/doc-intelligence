@@ -7,8 +7,8 @@ type Provider = 'gemini' | 'openai';
 
 function Form({ cur, onDone, onCancel }: { cur: LLMSettings; onDone: () => void; onCancel?: () => void }) {
   const qc = useQueryClient();
-  const [provider, setProvider] = useState<Provider>(cur.provider ?? 'gemini');
-  const [model, setModel] = useState(cur.models[cur.provider ?? 'gemini'] ?? cur.default_models.gemini);
+  const [provider, setProvider] = useState<Provider>(cur.provider ?? 'openai');
+  const [model, setModel] = useState(cur.models[cur.provider ?? 'openai'] ?? cur.default_models.openai);
   const [key, setKey] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const hasKey = cur.has_key[provider];
@@ -36,7 +36,7 @@ function Form({ cur, onDone, onCancel }: { cur: LLMSettings; onDone: () => void;
         Choose a provider and paste your API key. It is saved once on the server and never shown again.
       </p>
       <div className="flex gap-2">
-        {(['gemini', 'openai'] as Provider[]).map((p) => (
+        {(['openai', 'gemini'] as Provider[]).map((p) => (
           <button type="button" key={p} onClick={() => pick(p)}
                   className={`flex-1 rounded-full px-4 py-2 text-sm font-medium border
                     ${provider === p ? 'bg-navy text-white border-navy' : 'bg-white text-navy border-gray-300'}`}>

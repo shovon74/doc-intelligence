@@ -9,7 +9,7 @@ A document intelligence system that extracts, validates and searches financial d
 ## Key Features
 
 - **Multi-Format Document Pipeline**: Accepts PDF, JPG, PNG, TIFF, XLSX, XLS, and CSV. Streaming page-by-page PyMuPDF extraction with OCR fallback for digital/scanned PDFs; OpenCV deskew/denoise + Tesseract OCR for images; multi-sheet parsing and automatic column mapping for spreadsheets.
-- **Gemini-Powered Extraction**: Uses Google Gemini (`gemini-2.5-flash` by default) for extraction and embeddings, in JSON mode at temperature 0. The prompt forbids guessing, every value must come with a verbatim snippet, and a grounding check flags values that are not in the document text, so missing values stay empty instead of being invented. The model name comes from config and is shown read-only in the UI. A small provider interface keeps the LLM swappable: set `LLM_PROVIDER=openai` and `OPENAI_API_KEY` to use OpenAI instead, with no UI change.
+- **LLM-Powered Extraction**: Uses OpenAI `gpt-4o-mini` by default for extraction (and `text-embedding-3-small` at 768 dims for embeddings), in JSON mode at temperature 0. This is the model the evaluation report measured. The prompt forbids guessing, every value must come with a verbatim snippet, and a grounding check flags values that are not in the document text, so missing values stay empty instead of being invented. The model name comes from config and is shown read-only in the UI. A small provider interface keeps the LLM swappable: set `LLM_PROVIDER=gemini`, `EMBEDDING_PROVIDER=gemini` and `GEMINI_API_KEY` to use Google Gemini (`gemini-2.5-flash`) instead, with no UI change. Gemini is supported but has no measured accuracy.
 - **Financial Validation Engine**: 9 rule codes (missing fields, total, line-sum and line-math mismatches, tax anomaly, negative amounts, future or old dates, low confidence, duplicate invoices) with a small amount tolerance, and automatic manual-review flagging.
 - **PDF-PDF & PDF-Excel Cross Verification**: Reconcile invoice amounts, line items, and totals between matching documents across formats.
 - **PostgreSQL 16 + pgvector Search**: Keyword search with filters (`tsvector` + GIN) and a separate semantic search mode (pgvector cosine similarity).
@@ -22,15 +22,15 @@ A document intelligence system that extracts, validates and searches financial d
 
 ### 1. Prerequisites
 - [Docker](https://www.docker.com/) & Docker Compose v2+
-- A Gemini or OpenAI API key for live extraction and semantic search. Semantic search uses the embedding provider (Gemini by default), so with only an OpenAI key set `EMBEDDING_PROVIDER=openai` before the first upload. You can paste it in the UI after sign-in (see step 2); no file editing needed.
+- An OpenAI API key (or a Gemini key) for live extraction and semantic search. Semantic search uses the embedding provider (OpenAI by default), so with only a Gemini key set `EMBEDDING_PROVIDER=gemini` before the first upload. You can paste it in the UI after sign-in (see step 2); no file editing needed.
 
 ### 2. Configure Environment
 ```bash
 cp .env.example .env
-# Optional: set GEMINI_API_KEY here. Or skip it and enter the key in the UI.
+# Optional: set OPENAI_API_KEY here. Or skip it and enter the key in the UI.
 ```
 
-**Key from the UI (no config edit).** After signing in, if no key is configured, a prompt asks for the provider (Gemini or OpenAI), model name and API key. The key is checked with one test call, then saved to `/data/config/llm.json` on the `config_data` Docker volume, which lives outside the container and is shared by the API and worker. It is a one-time step that survives `docker compose down` and rebuilds. Use **AI settings** in the header to change it later. A key saved in the UI overrides `.env`. The key file is plain JSON with owner-only permissions; a production deployment would use a secrets manager.
+**Key from the UI (no config edit).** After signing in, if no key is configured, a prompt asks for the provider (OpenAI or Gemini), model name and API key. The key is checked with one test call, then saved to `/data/config/llm.json` on the `config_data` Docker volume, which lives outside the container and is shared by the API and worker. It is a one-time step that survives `docker compose down` and rebuilds. Use **AI settings** in the header to change it later. A key saved in the UI overrides `.env`. The key file is plain JSON with owner-only permissions; a production deployment would use a secrets manager.
 
 ### 3. Launch Services
 ```bash
@@ -148,7 +148,7 @@ A value flagged as not found in the document text can be left alone with **Mark 
 ## Design Decisions and Assumptions
 
 - **Python, FastAPI, Celery, Redis, PostgreSQL + pgvector.** The OCR and document libraries are in Python, Celery gives retries and parallel batches, and one database holds relational data, full-text search and vectors. See [Architecture](docs/ARCHITECTURE.md).
-- **LLM behind a small interface.** Gemini is the default, OpenAI works too, and the key can be entered in the UI.
+- **LLM behind a small interface.** OpenAI `gpt-4o-mini` is the default (the evaluated model), Gemini works too, and the key can be entered in the UI.
 - **Rules in code, not in the model.** The LLM only reads values; totals and line sums are checked by deterministic rules.
 - **Manual start.** Uploading stores a file; processing starts when the user starts it. This asks for consent before document text is sent to an LLM provider.
 - **Assumptions.** Documents are invoices or receipts in English (`OCR_LANGS=eng`). One user owns their documents (no sharing). A spreadsheet is either one invoice per row or rows grouped by invoice number. The LLM key is entered once and stored on a Docker volume.

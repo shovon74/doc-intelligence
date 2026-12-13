@@ -3,7 +3,7 @@
 ## Overview
 A document intelligence system for financial documents: PDFs (up to 1,000 pages), scans, images, XLSX/XLS and CSV. It extracts invoice data with an LLM, validates the numbers, lets a user review and correct the result, compares invoices against a ledger, and makes everything searchable.
 
-The LLM is Gemini by default (`gemini-2.5-flash`). The provider sits behind a small interface, so OpenAI works too. The provider, model and API key can be set from the UI.
+The LLM is OpenAI `gpt-4o-mini` by default, the model measured in the evaluation. The provider sits behind a small interface, so Gemini (`gemini-2.5-flash`) works too. The provider, model and API key can be set from the UI.
 
 ## Diagram
 
@@ -33,7 +33,7 @@ flowchart TD
 
     subgraph AI ["Extraction"]
         Seg["Invoice segmentation"]
-        LLM["LLM provider<br/>(Gemini default, OpenAI optional)"]
+        LLM["LLM provider<br/>(OpenAI default, Gemini optional)"]
         Ground["Grounding check<br/>(value must appear in the text)"]
         Emb["Embeddings (768 dims)"]
     end
@@ -100,7 +100,7 @@ Two processed documents are compared invoice by invoice. Invoices are paired by 
 | Python, FastAPI and Celery | Best OCR and document libraries are in Python; Celery gives retries and groups. |
 | PostgreSQL with pgvector | One database for relational data, full-text search and vectors. No separate vector service to run. |
 | Redis | Celery broker; simple and fast. |
-| Gemini default, provider interface | One key is enough to run. The interface keeps the LLM swappable. |
+| OpenAI `gpt-4o-mini` default, provider interface | One key is enough to run, and the default is the model the evaluation measured. The interface keeps the LLM swappable. |
 | JSON mode, schema validation and grounding | Missing values stay empty instead of being invented, and every value is traceable to the text. |
 | Rules in code, not in the LLM | Arithmetic checks must be deterministic and testable. |
 | Manual start | Consent before sending document text to an external provider. |

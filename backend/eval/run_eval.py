@@ -2,7 +2,7 @@
 
 Run (api + worker must be up, dataset generated):
     python eval/generate_dataset.py
-    python eval/run_eval.py [--provider gemini] [--api http://api:8000] [--timeout 1500]
+    python eval/run_eval.py [--provider openai] [--api http://api:8000] [--timeout 1500]
 Writes eval/results.json; docs/EVALUATION.md is built from it by eval/make_report.py.
 """
 import argparse
@@ -105,7 +105,7 @@ def pick_subset(labels: list[dict], n: int) -> list[dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://api:8000")
-    ap.add_argument("--provider", default="gemini")
+    ap.add_argument("--provider", default="openai")
     ap.add_argument("--timeout", type=int, default=1500)
     ap.add_argument("--limit", type=int, default=0, help="evaluate at most N documents (0 = all)")
     args = ap.parse_args()

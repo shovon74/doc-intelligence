@@ -55,8 +55,8 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: Optional[str] = None
     GEMINI_API_KEY: Optional[str] = None
 
-    LLM_PROVIDER: Literal["auto", "openai", "gemini", "fake"] = "gemini"
-    LLM_PREFERENCE: str = "gemini,openai"
+    LLM_PROVIDER: Literal["auto", "openai", "gemini", "fake"] = "openai"
+    LLM_PREFERENCE: str = "openai,gemini"
     LLM_FALLBACK_ENABLED: bool = True
 
     OPENAI_MODEL: str = "gpt-4o-mini"
@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     LLM_MAX_RETRIES: int = 3
 
     # Embeddings
-    EMBEDDING_PROVIDER: Literal["auto", "openai", "gemini", "fake"] = "gemini"
+    EMBEDDING_PROVIDER: Literal["auto", "openai", "gemini", "fake"] = "openai"
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
     EMBEDDING_DIM: int = 768

@@ -124,6 +124,7 @@ Two processed documents are compared invoice by invoice. Invoices are paired by 
 - The extraction prompt tells the model to treat document text as data, not instructions.
 - The app refuses to start in production with the default JWT secret.
 - The API and worker containers run as a non-root user.
+- Postgres and Redis publish no ports to the host. Only the API and worker reach them, over the internal compose network; for a local shell use `docker compose exec postgres psql -U app -d docintel` or `docker compose exec redis redis-cli`.
 
 ## Not built
 

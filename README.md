@@ -152,7 +152,7 @@ A value flagged as not found in the document text can be left alone with **Mark 
 - **Rules in code, not in the model.** The LLM only reads values; totals and line sums are checked by deterministic rules.
 - **Manual start.** Uploading stores a file; processing starts when the user starts it. This asks for consent before document text is sent to an LLM provider.
 - **Assumptions.** Documents are invoices or receipts in English (`OCR_LANGS=eng`). One user owns their documents (no sharing). A spreadsheet is either one invoice per row or rows grouped by invoice number. The LLM key is entered once and stored on a Docker volume.
-- **Security.** JWT with expiry, bcrypt hashes, per-user isolation on every query, upload validation and limits, rate limits on login, registration, upload and key changes (`429` with `Retry-After`), API keys encrypted at rest, CORS allow-list, security headers, non-root API and worker containers.
+- **Security.** JWT with expiry, bcrypt hashes, per-user isolation on every query, upload validation and limits, rate limits on login, registration, upload and key changes (`429` with `Retry-After`), API keys encrypted at rest, CORS allow-list, security headers, non-root API and worker containers, and Postgres and Redis not exposed outside the Docker network.
 
 ---
 

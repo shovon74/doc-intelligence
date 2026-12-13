@@ -7,8 +7,8 @@ services:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
       POSTGRES_DB: docintel
-    ports:
-      - "5432:5432"
+    # No published port: only the api and worker reach Postgres, over the compose network.
+    # For a local SQL shell: docker compose exec postgres psql -U app -d docintel
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -21,8 +21,8 @@ services:
     image: redis:7-alpine
     container_name: docintel_redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
+    # No published port: only the api and worker reach Redis, over the compose network.
+    # For a local shell: docker compose exec redis redis-cli
     volumes:
       - redis_data:/data
     healthcheck:

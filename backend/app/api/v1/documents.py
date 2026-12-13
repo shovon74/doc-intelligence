@@ -10,6 +10,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import CurrentUser, Page, get_current_user, pagination
+from app.core import rate_limit
 from app.core.config import settings
 from app.db.models import Document, DocumentPage, Invoice, ProcessingEvent
 from app.db.session import get_db
@@ -81,6 +82,7 @@ def _check_provider(requested: str | None) -> str | None:
              summary="Upload one or more documents (processing starts via POST /{id}/reprocess)")
 def upload(files: list[UploadFile] = File(...), llm_provider: str | None = Form(None),
            db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)):
+    rate_limit.enforce("upload-user", str(user.id), settings.RATE_LIMIT_UPLOAD_PER_USER, 60)
     if len(files) > MAX_FILES_PER_UPLOAD:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
                             f"Upload at most {MAX_FILES_PER_UPLOAD} files at a time.")

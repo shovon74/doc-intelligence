@@ -42,4 +42,7 @@ def test_production_refuses_the_default_or_a_short_secret():
         Settings(ENVIRONMENT="production")                         # default secret
     with pytest.raises(ValidationError):
         Settings(JWT_SECRET="short")
-    assert Settings(ENVIRONMENT="production", JWT_SECRET="x" * 40).JWT_SECRET == "x" * 40
+    with pytest.raises(ValidationError):
+        Settings(ENVIRONMENT="production", JWT_SECRET="x" * 40, CONFIG_ENCRYPTION_KEY=None)
+    assert Settings(ENVIRONMENT="production", JWT_SECRET="x" * 40,
+                    CONFIG_ENCRYPTION_KEY="k" * 40).JWT_SECRET == "x" * 40

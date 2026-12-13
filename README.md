@@ -30,7 +30,7 @@ cp .env.example .env
 # Optional: set OPENAI_API_KEY here. Or skip it and enter the key in the UI.
 ```
 
-**Key from the UI (no config edit).** After signing in, if no key is configured, a prompt asks for the provider (OpenAI or Gemini), model name and API key. The key is checked with one test call, then saved to `/data/config/llm.json` on the `config_data` Docker volume, which lives outside the container and is shared by the API and worker. It is a one-time step that survives `docker compose down` and rebuilds. Use **AI settings** in the header to change it later. A key saved in the UI overrides `.env`. The key file is plain JSON with owner-only permissions; a production deployment would use a secrets manager.
+**Key from the UI (no config edit).** After signing in, if no key is configured, a prompt asks for the provider (OpenAI or Gemini), model name and API key. The key is checked with one test call, then saved to `/data/config/llm.json` on the `config_data` Docker volume, which lives outside the container and is shared by the API and worker. It is a one-time step that survives `docker compose down` and rebuilds. Use **AI settings** in the header to change it later. A key saved in the UI overrides `.env`. The key is encrypted at rest (Fernet) with `CONFIG_ENCRYPTION_KEY` (falls back to `JWT_SECRET`), which is never written to the volume, and the file has owner-only permissions; a production deployment would use a secrets manager.
 
 ### 3. Launch Services
 ```bash
@@ -57,7 +57,7 @@ Without `make` (for example on Windows PowerShell), run the Docker command direc
 ```bash
 docker compose run --rm api pytest --cov=app --cov-report=term-missing tests/
 ```
-The tests are offline (fake LLM and embedder, real Postgres and Redis). Latest result: 225 passed, 95% coverage ([summary](docs/test-results/coverage-summary.txt)).
+The tests are offline (fake LLM and embedder, real Postgres and Redis). Latest result: 233 passed, 95% coverage ([summary](docs/test-results/coverage-summary.txt)).
 
 ---
 
@@ -152,7 +152,7 @@ A value flagged as not found in the document text can be left alone with **Mark 
 - **Rules in code, not in the model.** The LLM only reads values; totals and line sums are checked by deterministic rules.
 - **Manual start.** Uploading stores a file; processing starts when the user starts it. This asks for consent before document text is sent to an LLM provider.
 - **Assumptions.** Documents are invoices or receipts in English (`OCR_LANGS=eng`). One user owns their documents (no sharing). A spreadsheet is either one invoice per row or rows grouped by invoice number. The LLM key is entered once and stored on a Docker volume.
-- **Security.** JWT with expiry, bcrypt hashes, per-user isolation on every query, upload validation and limits, CORS allow-list, security headers, non-root API and worker containers.
+- **Security.** JWT with expiry, bcrypt hashes, per-user isolation on every query, upload validation and limits, rate limits on login, registration, upload and key changes (`429` with `Retry-After`), API keys encrypted at rest, CORS allow-list, security headers, non-root API and worker containers.
 
 ---
 
@@ -161,7 +161,7 @@ A value flagged as not found in the document text can be left alone with **Mark 
 - **OCR quality.** Heavily damaged scans can lose or misread digits, such as an invoice number or a decimal point. Validation flags these documents for review, but the values are not recovered. There is no LLM-vision fallback or second OCR variant.
 - **Semantic search after an embedding outage.** Extraction and embedding are separate steps. If the embedding provider is unavailable while a document is indexed, the document is still saved and found by keyword search and filters, but its chunks have no vectors, so semantic search does not return it. Reprocess the document (UI: Reprocess, API: `POST /documents/{id}/reprocess`) to rebuild its index. There is no automatic backfill job.
 - **Embedding model is fixed per index.** If you change the embedding provider or model, reprocess all documents.
-- **No rate limiting** on login or upload.
+- **Rate limits use the client IP the API sees.** Behind the dev frontend proxy every browser shares one IP, so the per-IP login limit is shared; the per-email limit is the one that stops password guessing. Behind a real reverse proxy, forward and trust the client IP.
 - **Scale.** The design supports many workers and 1,000-page PDFs, but only a 60-page PDF was generated for testing; no load test was run.
 
 ---

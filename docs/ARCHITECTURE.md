@@ -119,11 +119,12 @@ Two processed documents are compared invoice by invoice. Invoices are paired by 
 - JWT with expiry, bcrypt password hashes, and every query filtered by the owner (another user's document returns `404`).
 - Upload checks: magic-byte format detection, size, page, pixel and row limits, decompression-bomb guard.
 - CORS allow-list, security headers (`nosniff`, `X-Frame-Options`, `Referrer-Policy`), correlation id on every request.
-- The LLM key saved from the UI is stored in a file with owner-only permissions and never returned by the API. A production deployment would use a secrets manager.
+- Rate limits (fixed windows in Redis, `app/core/rate_limit.py`): 5 failed logins per email per minute, 20 logins per IP per minute, 10 registrations per IP per hour, 30 uploads per user per minute, 5 AI-key saves per user per minute. Over a limit the API answers `429 RATE_LIMITED` with `Retry-After`. Limited subjects are hashed in Redis. If Redis is down the limiter lets requests through rather than locking everyone out.
+- The LLM key saved from the UI is encrypted at rest with Fernet (AES-128-CBC + HMAC-SHA256). The encryption key comes from `CONFIG_ENCRYPTION_KEY` (falls back to `JWT_SECRET`) and is never written to the config volume; production refuses to start without `CONFIG_ENCRYPTION_KEY`. The file has owner-only permissions and the key is never returned by the API. A production deployment would use a secrets manager.
 - The extraction prompt tells the model to treat document text as data, not instructions.
 - The app refuses to start in production with the default JWT secret.
 - The API and worker containers run as a non-root user.
 
 ## Not built
 
-Rate limiting, hybrid (combined) search ranking, LLM-vision fallback for poor scans, and frontend tests.
+Hybrid (combined) search ranking, LLM-vision fallback for poor scans, and frontend tests.

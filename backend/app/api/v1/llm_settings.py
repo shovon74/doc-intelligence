@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.api.deps import CurrentUser, get_current_user
-from app.core import runtime_config
+from app.core import rate_limit, runtime_config
 from app.core.config import settings
 from app.processing.errors import DocumentError, ErrorCode
 
@@ -67,7 +67,9 @@ def get_llm_settings(_: CurrentUser = Depends(get_current_user)):
 
 
 @router.post("/settings/llm", summary="Save LLM provider, model and API key")
-def save_llm_settings(body: LLMSettingsIn, _: CurrentUser = Depends(get_current_user)):
+def save_llm_settings(body: LLMSettingsIn, user: CurrentUser = Depends(get_current_user)):
+    rate_limit.enforce("llm-settings-user", str(user.id),
+                       settings.RATE_LIMIT_LLM_SETTINGS_PER_USER, 60)
     key = (body.api_key or "").strip().strip("\"'") or None
     model = body.model.strip()
     if not model:

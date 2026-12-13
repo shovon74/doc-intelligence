@@ -8,18 +8,19 @@ app/api/__init__.py                      0      0   100%
 app/api/deps.py                         33      1    97%   33
 app/api/errors.py                       34      0   100%
 app/api/v1/__init__.py                   0      0   100%
-app/api/v1/auth.py                      33      0   100%
+app/api/v1/auth.py                      43      0   100%
 app/api/v1/crosscheck.py                38      2    95%   43-44
-app/api/v1/documents.py                175      3    98%   75, 238, 252
+app/api/v1/documents.py                177      3    98%   76, 240, 254
 app/api/v1/health.py                    48      6    88%   52-53, 60, 74-75, 81
 app/api/v1/invoices.py                 178      5    97%   62, 112, 193, 224, 250
-app/api/v1/llm_settings.py              54     18    67%   43-61, 74
+app/api/v1/llm_settings.py              55     18    67%   43-61, 76
 app/api/v1/providers.py                 18      1    94%   19
 app/api/v1/search.py                    81      6    93%   60, 69, 114-115, 122-123
 app/core/__init__.py                     0      0   100%
-app/core/config.py                      84      1    99%   127
+app/core/config.py                      93      1    99%   140
 app/core/logging.py                     33     14    58%   13-29, 39, 43
-app/core/runtime_config.py              50      4    92%   37-38, 59-60
+app/core/rate_limit.py                  55      2    96%   92-93
+app/core/runtime_config.py              87      6    93%   64-65, 77-78, 107-108
 app/core/security.py                    28      2    93%   23-24
 app/db/__init__.py                       3      0   100%
 app/db/base.py                           3      0   100%
@@ -62,7 +63,7 @@ app/workers/celery_app.py                5      0   100%
 app/workers/retry.py                    13      0   100%
 app/workers/tasks.py                   106      5    95%   13, 136-137, 159-160
 ------------------------------------------------------------------
-TOTAL                                 3157    148    95%
+TOTAL                                 3271    152    95%
 
 Run: `make test-cov` (offline: fake LLM and embedder, real Postgres and Redis from docker compose).
-Result: 225 passed, 0 failed, 9 warnings in 119.73s (0:01:59).
+Result: 233 passed, 0 failed, 9 warnings in 113.59s (0:01:53).

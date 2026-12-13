@@ -25,3 +25,10 @@ def client(mock_db) -> Generator[TestClient, None, None]:
 def _isolated_ui_config(tmp_path, monkeypatch):
     """A key saved through the UI must never leak into tests (it overrides settings)."""
     monkeypatch.setenv("CONFIG_DIR", str(tmp_path / "ui-config"))
+
+
+@pytest.fixture(autouse=True)
+def _no_rate_limits(monkeypatch):
+    """Tests log in and upload many times; tests/unit/test_rate_limit.py turns limits on."""
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "RATE_LIMIT_ENABLED", False)

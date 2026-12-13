@@ -61,3 +61,4 @@ The runtime prompts and a summary of the development prompts are in [prompts.md]
 | WP8 Evaluation | Dataset generator, runner, report (`docs/EVALUATION.md`). |
 | Later changes | Manual start, discount-aware totals, UI-configured LLM key, inline line-item editing, Ledger Check and demo ledger. |
 | WP9 Documentation | README, architecture, database, prompts, this disclosure. |
+| Security hardening | Rate limits on login, registration, upload and key changes; UI-saved API keys encrypted at rest. 233 tests, 95% coverage. |

@@ -37,6 +37,17 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
+    # Encrypts API keys saved from the UI (runtime_config). Unset: derived from JWT_SECRET.
+    CONFIG_ENCRYPTION_KEY: Optional[str] = None
+
+    # Rate limits (fixed windows in Redis; see app/core/rate_limit.py)
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_LOGIN_PER_EMAIL: int = 5        # failed logins per email per minute
+    RATE_LIMIT_LOGIN_PER_IP: int = 20          # login attempts per IP per minute
+    RATE_LIMIT_REGISTER_PER_IP: int = 10       # registrations per IP per hour
+    RATE_LIMIT_UPLOAD_PER_USER: int = 30       # upload requests per user per minute
+    RATE_LIMIT_LLM_SETTINGS_PER_USER: int = 5  # key saves (each makes a test call) per minute
+
     # Storage & Upload Limits
     MAX_UPLOAD_MB: int = 100
     UPLOAD_DIR: str = "/data/uploads"
@@ -89,6 +100,8 @@ class Settings(BaseSettings):
     def _production_needs_real_secret(self) -> "Settings":
         if self.ENVIRONMENT.lower() == "production" and self.JWT_SECRET == _DEFAULT_SECRET:
             raise ValueError("Set JWT_SECRET to a private value when ENVIRONMENT=production")
+        if self.ENVIRONMENT.lower() == "production" and not self.CONFIG_ENCRYPTION_KEY:
+            raise ValueError("Set CONFIG_ENCRYPTION_KEY when ENVIRONMENT=production")
         return self
 
     def __getattribute__(self, name: str):

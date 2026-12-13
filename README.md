@@ -172,3 +172,20 @@ A value flagged as not found in the document text can be left alone with **Mark 
 - [Evaluation Report](docs/EVALUATION.md)
 - [AI Prompts & Versioning](docs/prompts.md)
 - [AI-Assisted Development Disclosure](docs/AI_USAGE.md)
+
+---
+
+## Before Production
+
+This setup is built to run locally and be reviewed. A production deployment would need these steps first:
+
+1. **Secrets.** Set a private `JWT_SECRET` and `CONFIG_ENCRYPTION_KEY` (the app refuses to start with `ENVIRONMENT=production` without them). Keep API keys in a secrets manager (for example Vault or AWS Secrets Manager) instead of the config volume. Give Postgres and Redis strong passwords instead of `app/app` and no password.
+2. **Serve the built frontend.** The UI currently runs on the Vite development server. Build it with `vite build` and serve the static files from nginx or Caddy.
+3. **Upgrade vulnerable packages.** `npm audit` reports advisories for `react-router-dom` (2 high) and `vite`/esbuild (2 moderate); both fixes are major-version upgrades. Audit dependencies regularly.
+4. **HTTPS.** Put a TLS reverse proxy in front of the API and frontend. The API already sends HSTS when `ENVIRONMENT=production`.
+5. **Real client IPs.** Configure the proxy to forward the client IP and the API to trust it, so per-IP rate limits apply to each user (see Known Limitations).
+6. **Session tokens.** Move the JWT from `localStorage` to an `HttpOnly`, `Secure`, `SameSite` cookie, shorten its lifetime from 24 hours, and add a Content-Security-Policy for the frontend.
+7. **Uploaded files.** Scan uploads for malware and store them encrypted, for example in object storage with server-side encryption.
+8. **Data sent to the LLM.** Check the provider's data-retention terms, and consider redacting personal data before document text is sent.
+9. **Operations.** Schedule database backups and test restores. Collect logs centrally and alert on repeated failed logins and spikes of `429` responses.
+10. **Access control.** Add roles (for example reviewer and admin) and an audit log for logins and AI key changes; manual corrections are already recorded.

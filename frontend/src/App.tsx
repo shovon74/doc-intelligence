@@ -8,8 +8,14 @@ import Search from './Search';
 import Crosscheck from './Crosscheck';
 import { LLMGate, LLMSettingsButton } from './LLMSetup';
 
-const LOGO = 'https://images.cottagehome.care/JeRtSremNqgkxL9F76cqM';
-const Logo = ({ h }: { h: string }) => <img src={LOGO} alt="Cottage Home Care" className={h} />;
+// Served locally: careguidebd.com blocks hotlinking (Cloudflare 1011).
+// The logo text is white, so it sits on a navy badge.
+const LOGO = '/careguide-logo.png';
+const Logo = ({ h }: { h: string }) => (
+  <span className="inline-block bg-navy rounded-lg px-3 py-1.5">
+    <img src={LOGO} alt="Care Guide BD" className={h} />
+  </span>
+);
 
 function Layout({ children }: { children: ReactNode }) {
   if (!localStorage.getItem('token')) return <Navigate to="/login" replace />;
@@ -55,7 +61,7 @@ function Login() {
 
   return (
     <form onSubmit={submit} className={`${card} max-w-sm mx-auto mt-24 space-y-4`}>
-      <Logo h="h-12 mx-auto" />
+      <div className="text-center"><Logo h="h-12" /></div>
       <h1 className="text-navy text-xl font-semibold text-center">
         {register ? 'Create account' : 'Sign in'}
       </h1>

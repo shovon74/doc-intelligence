@@ -2,7 +2,7 @@
 
 A document intelligence system that extracts, validates and searches financial documents: PDFs (up to 1,000 pages), scans and photos, multi-sheet Excel files and CSVs.
 
-**[Watch the walkthrough video](https://drive.google.com/file/d/1UOfVn_m8iSDeC3XahPVYfjuHkQ8CjvKD/view?usp=sharing)**
+**[Watch the walkthrough video](https://youtu.be/MWRd4QIaX6E)**
 
 ---
 
